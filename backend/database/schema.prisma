@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("USER")
+  createdAt DateTime @default(now())
+}
+
+model Agent {
+  id            String   @id @default(uuid())
+  name          String
+  voiceProvider String
+  language      String   @default("en-US")
+  script        String   @db.Text
+  prompt        String?  @db.Text
+  greeting      String?  @db.Text
+  status        String   @default("ACTIVE")
+  channels      Json?
+  tools         Json?
+  metadata      Json?
+  calls         Call[]
+  phoneNumbers  PhoneNumber[]
+  campaigns     Campaign[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+}
+
+model Client {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String
+  email     String
+  query     String?
+  source    String   @default("INBOUND")
+  calls     Call[]
+  createdAt DateTime @default(now())
+}
+
+model Call {
+  id           String    @id @default(uuid())
+  roomId       String?   @unique // VideoSDK roomId
+  callSid      String?   @unique // Twilio callSid
+  clientId     String
+  client       Client    @relation(fields: [clientId], references: [id])
+  agentId      String
+  agent        Agent     @relation(fields: [agentId], references: [id])
+  phoneNumberId String?
+  phoneNumber  PhoneNumber? @relation(fields: [phoneNumberId], references: [id])
+  providerId   String?
+  provider     TelephonyProvider? @relation(fields: [providerId], references: [id])
+  duration     Int       @default(0)
+  status       String
+  callType     String    @default("OUTBOUND") // INBOUND or OUTBOUND
+  recordingUrl String?
+  transcript   String?   @db.Text
+  summary      String?   @db.Text
+  sentiment    String?   // POSITIVE, NEGATIVE, NEUTRAL
+  keywords     String?   // Comma separated keywords
+  agentWeaknesses String? @db.Text
+  coachAdvice   String?   @db.Text
+  responseScore Int?      @default(0)
+  logs         CallLog[]
+  createdAt    DateTime  @default(now())
+}
+
+model CallLog {
+  id        String   @id @default(uuid())
+  callId    String
+  call      Call     @relation(fields: [callId], references: [id])
+  eventType String
+  message   String
+  timestamp DateTime @default(now())
+}
+
+model TelephonyProvider {
+  id           String        @id @default(uuid())
+  name         String
+  type         String        // "TWILIO", "EXOTEL", etc.
+  credentials  Json          // Stores credentials like AccountSID, AuthToken, APIKey, etc.
+  isActive     Boolean       @default(true)
+  phoneNumbers PhoneNumber[]
+  calls        Call[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model PhoneNumber {
+  id                String            @id @default(uuid())
+  number            String            @unique
+  friendlyName      String
+  type              String            @default("INBOUND")
+  providerId        String
+  provider          TelephonyProvider @relation(fields: [providerId], references: [id])
+  agentId           String?
+  agent             Agent?            @relation(fields: [agentId], references: [id])
+  videoSdkGatewayId String?           // VideoSDK Gateway ID associated with this number
+  isActive          Boolean           @default(true)
+  calls             Call[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+model TelephonySettings {
+  id               String   @id @default(uuid())
+  forwardingActive Boolean  @default(false)
+  forwardingNumber String?
+  forwardingMode   String   @default("ALWAYS") // ALWAYS, BUSY, NO_ANSWER
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Analytics {
+  id                String   @id @default(uuid())
+  date              DateTime @unique
+  totalCalls        Int      @default(0)
+  successfulCalls   Int      @default(0)
+  failedCalls       Int      @default(0)
+  averageDuration   Float    @default(0)
+}
+
+model Campaign {
+  id             String            @id @default(uuid())
+  name           String
+  agentId        String
+  agent          Agent             @relation(fields: [agentId], references: [id])
+  providerId     String?
+  status         String            @default("DRAFT") // DRAFT, SCHEDULED, RUNNING, PAUSED, COMPLETED
+  totalContacts  Int               @default(0)
+  completedCalls Int               @default(0)
+  failedCalls    Int               @default(0)
+  rateLimit      Int               @default(5) // Parallel calls (Concurrency)
+  delay          Int               @default(2) // Gap between launching each dial in seconds
+  scheduledAt    DateTime?
+  contacts       CampaignContact[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+}
+
+model CampaignContact {
+  id           String    @id @default(uuid())
+  campaignId   String
+  campaign     Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  phone        String
+  name         String?
+  customData   Json?     // CSV variables mapping
+  status       String    @default("PENDING") // PENDING, DIALING, COMPLETED, FAILED
+  callSid      String?
+  duration     Int       @default(0)
+  disposition  String?
+  updatedAt    DateTime  @updatedAt
+}
+
+model DynamicTool {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String
+  parameters  Json
+  endpointUrl String?
+  actionType  String   // API_WEBHOOK, SEND_SMS, TRANSFER_CALL, BOOK_APPOINTMENT
+  createdAt   DateTime @default(now())
+}
+
+

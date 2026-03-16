@@ -1,0 +1,56 @@
+# ── Dependencies ──────────────────────────────────────────────────────────────
+node_modules/
+.pnpm-store/
+vendor/
+
+# ── Environment Variables & Secrets (NEVER commit these) ──────────────────────
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+backend/.env
+agent_call/.env
+smart-caller-web/.env.local
+
+# ── Build Outputs ─────────────────────────────────────────────────────────────
+dist/
+build/
+.next/
+out/
+backend/dist/
+backend/tsconfig.tsbuildinfo
+
+# ── Python ─────────────────────────────────────────────────────────────────────
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# ── Logs & Debug ──────────────────────────────────────────────────────────────
+*.log
+*.txt
+dev_output.txt
+output*.log
+errors.txt
+main_output.txt
+
+# ── Runtime Data ──────────────────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+backend/database/dev.db
+data/replied_emails.json
+
+# ── OS & Editor Files ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# ── Clerk internal cache ───────────────────────────────────────────────────────
+.clerk/.tmp/
