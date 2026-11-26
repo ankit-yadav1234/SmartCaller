@@ -1,0 +1,1 @@
+{"id":"95202972-e0f8-4973-883c-fad0a5306f10","name":"agentcall-rule","type":"outbound","numbers":["+17019374417"],"gatewayId":"6801d703-10bc-4969-8cdb-d43009ea7003","dispatch":{"room":{"type":"dynamic","prefix":"blank","id":"","pin":""},"agent":{"type":"self","id":"","metadata":{}}},"hidePhoneNumber":true,"metadata":{},"tags":[]}
