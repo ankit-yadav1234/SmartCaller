@@ -35,9 +35,9 @@ const navigation: NavItem[] = [
   { name: "AI Workforce", href: "/agents", icon: Bot },
   { name: "Phone Numbers", href: "/phone-numbers", icon: Hash },
   { name: "Implementation Tracker", href: "/implementation-dashboard", icon: Layers },
-  { name: "Recordings", href: "/recordings", icon: Mic },
-  { name: "Transcripts", href: "/transcripts", icon: MessageSquare },
-  { name: "Mission Logs", href: "/logs", icon: HistoryIcon },
+  // { name: "Recordings", href: "/recordings", icon: Mic },
+  // { name: "Transcripts", href: "/transcripts", icon: MessageSquare },
+  // { name: "Mission Logs", href: "/logs", icon: HistoryIcon },
   { name: "Analytics", href: "/analytics", icon: PieChart },
   { name: "Settings", href: "/settings", icon: Settings },
 ];
