@@ -5,6 +5,7 @@ import { Save, Key, PhoneForwarded, Plus, Trash2, AlertCircle } from "lucide-rea
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { getApiUrl } from "@/lib/api";
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<"api" | "telephony">("api");
@@ -26,7 +27,7 @@ export default function SettingsPage() {
   const fetchProviders = async () => {
     setLoadingProviders(true);
     try {
-      const res = await fetch("http://localhost:5000/providers");
+      const res = await fetch(getApiUrl("/providers"));
       if (res.ok) {
         const data = await res.json();
         setProviders(data);
@@ -67,7 +68,7 @@ export default function SettingsPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/providers", {
+      const res = await fetch(getApiUrl("/providers"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -98,7 +99,7 @@ export default function SettingsPage() {
   const handleDeleteProvider = async (id: string) => {
     if (!confirm("Are you sure you want to delete this telephony provider? This will fail if numbers are still linked to it.")) return;
     try {
-      const res = await fetch(`http://localhost:5000/providers/${id}`, {
+      const res = await fetch(getApiUrl(`/providers/${id}`), {
         method: "DELETE",
       });
       if (res.ok) {

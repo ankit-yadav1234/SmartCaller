@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import { io } from "socket.io-client";
+import { BACKEND_URL, getApiUrl } from "@/lib/api";
 
 export default function ClientDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -34,7 +35,7 @@ export default function ClientDetailsPage({ params }: { params: Promise<{ id: st
       const target = prompt(`Enter the number to ${action}:`, "+91");
       if (target) {
         try {
-          const res = await fetch('http://localhost:5000/calls/transfer', {
+          const res = await fetch(getApiUrl('/calls/transfer'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -52,7 +53,7 @@ export default function ClientDetailsPage({ params }: { params: Promise<{ id: st
         const target = prompt("Enter the participant number to add to conference:", "+91");
         if (target) {
           try {
-            const res = await fetch('http://localhost:5000/calls/conference', {
+            const res = await fetch(getApiUrl('/calls/conference'), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -71,14 +72,14 @@ export default function ClientDetailsPage({ params }: { params: Promise<{ id: st
   const fetchData = async () => {
     setLoading(true);
     try {
-      const clientRes = await fetch(`http://localhost:5000/clients`);
+      const clientRes = await fetch(getApiUrl('/clients'));
       if (clientRes.ok) {
         const clients = await clientRes.json();
         const found = clients.find((c: any) => c.id === id);
         setClient(found);
       }
 
-      const callsRes = await fetch(`http://localhost:5000/calls/client/${id}`);
+      const callsRes = await fetch(getApiUrl(`/calls/client/${id}`));
       if (callsRes.ok) {
         setCalls(await callsRes.json());
       }
@@ -92,7 +93,7 @@ export default function ClientDetailsPage({ params }: { params: Promise<{ id: st
   useEffect(() => {
     fetchData();
 
-    const socket = io("http://localhost:5000");
+    const socket = io(BACKEND_URL);
     socket.on("call-updated", (updatedCall: any) => {
       if (updatedCall.clientId === id) {
         setCalls(prev => {

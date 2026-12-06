@@ -65,6 +65,14 @@ import webhookRoutes from './routes/webhook.routes';
 
 console.log("Inside server")
 
+// Health check routes (used by Railway/Render/Vercel)
+app.get('/', (_req, res) => {
+  res.status(200).json({ status: 'ok', service: 'SmartCaller Backend', timestamp: new Date().toISOString() });
+});
+app.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
 app.use('/webhooks', webhookRoutes);
 
 app.use('/clients', requireAuth, clientRoutes);
@@ -109,14 +117,18 @@ wss.on('connection', (ws) => {
   handleMediaStream(ws, io);
 });
 
-const PORT = process.env.PORT || 5000;
-server.on('upgrade', (request, socket, head) => {
-  if (request.url?.includes('/media-stream')) {
-    wss.handleUpgrade(request, socket, head, (ws) => {
-      wss.emit('connection', ws, request);
-    });
-  }
-});
+const isVercel = !!process.env.VERCEL;
+
+const PORT = Number(process.env.PORT) || 5000;
+if (!isVercel) {
+  server.on('upgrade', (request, socket, head) => {
+    if (request.url?.includes('/media-stream')) {
+      wss.handleUpgrade(request, socket, head, (ws) => {
+        wss.emit('connection', ws, request);
+      });
+    }
+  });
+}
 
 // ── Automated Call Lifecycle Watchdog ──────────────────────────────────────────
 // Periodically transitions stale "INITIATED" calls (> 90s) to "FAILED" / "MISSED"
@@ -143,16 +155,19 @@ const runCallWatchdog = async () => {
   }
 };
 
-// Run watchdog every 30 seconds
-setInterval(runCallWatchdog, 30 * 1000);
-runCallWatchdog(); // Run once immediately on server boot
-// ─────────────────────────────────────────────────────────────────────────────
-
-// ── Automated Gmail Inbox Auto-Responder Watcher ──────────────────────────────
 import { InboxWatcherService } from './services/inboxWatcher.service';
-InboxWatcherService.start(30 * 1000); // Check inbox every 30s
-// ─────────────────────────────────────────────────────────────────────────────
 
-server.listen(PORT, () => {
-  console.log(`SmartCaller Backend running on port ${PORT}`);
-});
+if (!isVercel) {
+  // Run watchdog every 30 seconds
+  setInterval(runCallWatchdog, 30 * 1000);
+  runCallWatchdog(); // Run once immediately on server boot
+
+  // ── Automated Gmail Inbox Auto-Responder Watcher ────────────────────────────
+  InboxWatcherService.start(30 * 1000); // Check inbox every 30s
+
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`SmartCaller Backend running on port ${PORT}`);
+  });
+}
+
+export default app;

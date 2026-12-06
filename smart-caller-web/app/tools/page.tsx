@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { BACKEND_URL, getApiUrl } from "@/lib/api";
 
 interface DynamicTool {
   id: string;
@@ -98,7 +99,7 @@ export default function DynamicToolsPage() {
       case "SEND_SMS":
         setName("send_sms_confirmation");
         setDescription("Sends an SMS or WhatsApp confirmation message with links or details directly to caller phone");
-        setEndpointUrl("http://localhost:5000/webhooks/sms");
+        setEndpointUrl(getApiUrl("/webhooks/sms"));
         setParametersJson('{\n  "message": "Thank you for contacting us. Your meeting has been confirmed.",\n  "phone": "+919876543210"\n}');
         break;
       case "TRANSFER_CALL":
@@ -119,7 +120,7 @@ export default function DynamicToolsPage() {
   const fetchTools = async () => {
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:5000/tools");
+      const res = await fetch(getApiUrl("/tools"));
       if (res.ok) {
         const data = await res.json();
         setTools(data || []);
@@ -134,7 +135,7 @@ export default function DynamicToolsPage() {
 
   const fetchHistory = async () => {
     try {
-      const res = await fetch("http://localhost:5000/tools/history");
+      const res = await fetch(getApiUrl("/tools/history"));
       if (res.ok) {
         const data = await res.json();
         setExecutionLogs(data.history || []);
@@ -149,7 +150,7 @@ export default function DynamicToolsPage() {
     fetchHistory();
 
     // Connect real-time socket to listen for live call triggers
-    const socket = io("http://localhost:5000");
+    const socket = io(BACKEND_URL);
     socketRef.current = socket;
 
     socket.on("tool_executed", (log: ToolExecutionLog) => {
@@ -175,7 +176,7 @@ export default function DynamicToolsPage() {
         return;
       }
 
-      const res = await fetch("http://localhost:5000/tools", {
+      const res = await fetch(getApiUrl("/tools"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -235,7 +236,7 @@ export default function DynamicToolsPage() {
         return;
       }
 
-      const res = await fetch("http://localhost:5000/tools/execute", {
+      const res = await fetch(getApiUrl("/tools/execute"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -268,7 +269,7 @@ export default function DynamicToolsPage() {
   const handleDeleteTool = async (id: string) => {
     if (!confirm("Are you sure you want to delete this tool definition?")) return;
     try {
-      const res = await fetch(`http://localhost:5000/tools/${id}`, { method: "DELETE" });
+      const res = await fetch(getApiUrl(`/tools/${id}`), { method: "DELETE" });
       if (res.ok) {
         toast.success("Tool definition deleted");
         fetchTools();

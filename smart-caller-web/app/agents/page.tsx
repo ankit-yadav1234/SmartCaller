@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AgentDialog } from "@/components/AgentDialog";
 import Link from "next/link";
+import { getApiUrl } from "@/lib/api";
 
 export default function AgentsPage() {
   const [agents, setAgents] = useState<any[]>([]);
@@ -17,7 +18,7 @@ export default function AgentsPage() {
   const fetchAgents = async () => {
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:5000/agents");
+      const response = await fetch(getApiUrl("/agents"));
       if (response.ok) {
         const data = await response.json();
         setAgents(data);
@@ -32,7 +33,7 @@ export default function AgentsPage() {
   const deleteAgent = async (id: string) => {
     if (!confirm("Are you sure you want to delete this AI Agent? This cannot be undone.")) return;
     try {
-      const response = await fetch(`http://localhost:5000/agents/${id}`, {
+      const response = await fetch(getApiUrl(`/agents/${id}`), {
         method: "DELETE",
       });
       if (response.ok) {

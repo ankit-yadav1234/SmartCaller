@@ -12,6 +12,7 @@ import { VoiceIntegration } from "./components/VoiceIntegration";
 import { ChatIntegration } from "./components/ChatIntegration";
 import { EmailIntegration } from "./components/EmailIntegration";
 import { EntityExtraction } from "./components/EntityExtraction";
+import { getApiUrl } from "@/lib/api";
 
 export default function CreateAgentPage() {
   const router = useRouter();
@@ -69,7 +70,7 @@ export default function CreateAgentPage() {
         }
       };
 
-      const res = await fetch("http://localhost:5000/agents", {
+      const res = await fetch(getApiUrl("/agents"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)

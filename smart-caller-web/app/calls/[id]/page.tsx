@@ -20,6 +20,7 @@ import {
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getApiUrl } from "@/lib/api";
 
 export default function CallDetailsPage({
   params,
@@ -46,7 +47,7 @@ export default function CallDetailsPage({
     const fetchCall = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`http://localhost:5000/calls/${id}`, { cache: "no-store" });
+        const res = await fetch(getApiUrl(`/calls/${id}`), { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           setCall(data);
@@ -86,7 +87,7 @@ export default function CallDetailsPage({
     setFetchingRecording(true);
     try {
       const res = await fetch(
-        `http://localhost:5000/calls/${id}/recording/fetch`,
+        getApiUrl(`/calls/${id}/recording/fetch`),
         { method: "POST" },
       );
       if (res.ok) {

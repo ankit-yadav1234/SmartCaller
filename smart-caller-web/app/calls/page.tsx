@@ -33,6 +33,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { BACKEND_URL, getApiUrl } from "@/lib/api";
 
 export default function CallsPage() {
   const router = useRouter();
@@ -58,12 +59,12 @@ export default function CallsPage() {
   const fetchCallsAndAgents = async () => {
     try {
       setLoading(true);
-      const callsRes = await fetch("http://localhost:5000/calls", { cache: "no-store" });
+      const callsRes = await fetch(getApiUrl("/calls"), { cache: "no-store" });
       if (callsRes.ok) {
         const data = await callsRes.json();
         setCalls(Array.isArray(data) ? data : []);
       }
-      const agentsRes = await fetch("http://localhost:5000/agents", { cache: "no-store" });
+      const agentsRes = await fetch(getApiUrl("/agents"), { cache: "no-store" });
       if (agentsRes.ok) {
         const agData = await agentsRes.json();
         setAgents(Array.isArray(agData) ? agData : []);
@@ -85,7 +86,7 @@ export default function CallsPage() {
     fetchCallsAndAgents().then((backendOnline) => {
       if (backendOnline && typeof window !== "undefined") {
         try {
-          socket = io("http://localhost:5000", { 
+          socket = io(BACKEND_URL, { 
             reconnection: false,
             transports: ["websocket", "polling"]
           });

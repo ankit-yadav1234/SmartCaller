@@ -1,0 +1,6 @@
+videosdk-agents==1.0.2
+videosdk-plugins-google==1.0.2
+python-dotenv
+aiohttp
+python-socketio[client]
+websocket-client

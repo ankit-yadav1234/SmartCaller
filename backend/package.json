@@ -6,6 +6,7 @@
     "start": "node dist/server.js",
     "dev": "ts-node-dev --respawn server.ts",
     "build": "tsc",
+    "postinstall": "prisma generate --schema=database/schema.prisma",
     "prisma:generate": "prisma generate --schema=database/schema.prisma",
     "prisma:push": "prisma db push --schema=database/schema.prisma",
     "db:view": "prisma studio --schema=database/schema.prisma"

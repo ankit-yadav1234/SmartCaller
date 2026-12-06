@@ -6,7 +6,9 @@ import { EmailService } from "./email.service";
 
 dotenv.config();
 
-const REPLIED_STORE_PATH = path.resolve(__dirname, "../../data/replied_emails.json");
+const REPLIED_STORE_PATH = process.env.VERCEL
+  ? "/tmp/replied_emails.json"
+  : path.resolve(__dirname, "../../data/replied_emails.json");
 
 export class InboxWatcherService {
   private static isRunning = false;

@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
+import { getApiUrl } from "@/lib/api";
 
 export default function RecordingsPage() {
   const [recordings, setRecordings] = useState<any[]>([]);
@@ -32,7 +33,7 @@ export default function RecordingsPage() {
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch("http://localhost:5000/calls", { cache: "no-store" });
+      const res = await fetch(getApiUrl("/calls"), { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         const validRecordings = Array.isArray(data) ? data : [];
@@ -62,7 +63,7 @@ export default function RecordingsPage() {
     e.stopPropagation();
     if (!confirm("Delete this recording?")) return;
     try {
-      const res = await fetch(`http://localhost:5000/calls/${id}`, { method: 'DELETE' });
+      const res = await fetch(getApiUrl(`/calls/${id}`), { method: 'DELETE' });
       if (res.ok) {
         setRecordings(prev => prev.filter(r => r.id !== id));
         if (selected?.id === id) setSelected(null);

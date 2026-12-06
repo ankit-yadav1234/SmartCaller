@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ClientDialog } from "@/components/ClientDialog";
+import { getApiUrl } from "@/lib/api";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,7 +23,7 @@ export default function ClientsPage() {
   const fetchClients = async () => {
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:5000/clients", { cache: "no-store" });
+      const response = await fetch(getApiUrl("/clients"), { cache: "no-store" });
       if (response.ok) {
         const data = await response.json();
         setClients(Array.isArray(data) ? data : []);
@@ -40,7 +41,7 @@ export default function ClientsPage() {
   const deleteClient = async (id: string) => {
     if (!confirm("Are you sure you want to delete this contact?")) return;
     try {
-      const response = await fetch(`http://localhost:5000/clients/${id}`, {
+      const response = await fetch(getApiUrl(`/clients/${id}`), {
         method: "DELETE",
       });
       if (response.ok) {

@@ -536,9 +536,9 @@ if __name__ == "__main__":
     if args.test:
         os.environ["MODE"] = "TEST"
         asyncio.run(run_direct_playground())
-    elif args.live:
+    else:
         os.environ["MODE"] = "LIVE"
-        # Standard Worker Mode for Telephony
+        # Standard Worker Mode for Telephony & VideoSDK Cloud
         worker_options = WorkerOptions(
             entrypoint_fnc=start_session,
             agent_id="MyTelephonyAgent",
@@ -552,5 +552,3 @@ if __name__ == "__main__":
                 playground=False
             )
         )
-    else:
-        print("Use --test or --live")

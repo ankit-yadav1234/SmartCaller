@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { io } from "socket.io-client";
+import { BACKEND_URL, getApiUrl } from "@/lib/api";
 
 export default function TranscriptsPage() {
   const [sessions, setSessions] = useState<any[]>([]);
@@ -29,7 +30,7 @@ export default function TranscriptsPage() {
   const fetchSessions = async () => {
     try {
       setLoading(true);
-      const res = await fetch("http://localhost:5000/calls");
+      const res = await fetch(getApiUrl("/calls"));
       if (res.ok) {
         const data = await res.json();
         setSessions(data);
@@ -46,7 +47,7 @@ export default function TranscriptsPage() {
 
   const handleSelectSession = async (sessionId: string) => {
     try {
-      const res = await fetch(`http://localhost:5000/calls/${sessionId}`);
+      const res = await fetch(getApiUrl(`/calls/${sessionId}`));
       if (res.ok) {
         const freshData = await res.json();
         setSelectedSession(freshData);
@@ -61,7 +62,7 @@ export default function TranscriptsPage() {
     if (!confirm("Are you sure you want to delete this transcript?")) return;
     
     try {
-      const res = await fetch(`http://localhost:5000/calls/${id}`, { method: "DELETE" });
+      const res = await fetch(getApiUrl(`/calls/${id}`), { method: "DELETE" });
       if (res.ok) {
         setSessions(prev => prev.filter(s => s.id !== id));
         if (selectedSession?.id === id) {
@@ -75,7 +76,7 @@ export default function TranscriptsPage() {
 
   useEffect(() => {
     fetchSessions();
-    const socket = io("http://localhost:5000");
+    const socket = io(BACKEND_URL);
 
     socket.on("call-updated", (updatedCall: any) => {
       setSessions((prevSessions) => {

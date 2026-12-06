@@ -1,0 +1,13 @@
+agent:
+  id: ag_q1lnm6
+  name: smartcaller-agent
+build:
+  image: vcr.videosdk.live/69b3d259d56327016210cc5c/ag_q1lnm6:bld_ko20cw
+  logs:
+    enabled: true
+deploy:
+  id: dep_jz7tb4
+  version: v_q4z75a
+  profile: cpu-small
+secrets:
+  env: 3def9376-c611-450f-9f44-303f1afb5a19

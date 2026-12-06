@@ -1,0 +1,9 @@
+.env
+*.env
+.venv/
+__pycache__/
+*.log
+logs/
+.git/
+scratch_inspect.py
+check_all.py

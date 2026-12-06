@@ -5,6 +5,7 @@ import { Upload, FileSpreadsheet, Play, CheckCircle2, AlertCircle, Loader2, Bot,
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getApiUrl } from "@/lib/api";
 
 export const EnterpriseCampaignWizard = () => {
   const [agents, setAgents] = useState<any[]>([]);
@@ -22,7 +23,7 @@ export const EnterpriseCampaignWizard = () => {
 
   useEffect(() => {
     // Fetch AI Agents
-    fetch("http://localhost:5000/agents")
+    fetch(getApiUrl("/agents"))
       .then((r) => r.json())
       .then((data) => {
         setAgents(data || []);
@@ -31,7 +32,7 @@ export const EnterpriseCampaignWizard = () => {
       .catch((e) => console.error("Failed to load agents", e));
 
     // Fetch Providers from Dynamic Registry
-    fetch("http://localhost:5000/providers/available")
+    fetch(getApiUrl("/providers/available"))
       .then((r) => r.json())
       .then((data) => {
         setProviders(data || []);
@@ -104,7 +105,7 @@ export const EnterpriseCampaignWizard = () => {
         contacts: parsedContacts,
       };
 
-      const res = await fetch("http://localhost:5000/campaigns", {
+      const res = await fetch(getApiUrl("/campaigns"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -115,7 +116,7 @@ export const EnterpriseCampaignWizard = () => {
       const campaign = await res.json();
 
       // Trigger Start Action
-      await fetch(`http://localhost:5000/campaigns/${campaign.id}/action`, {
+      await fetch(getApiUrl(`/campaigns/${campaign.id}/action`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "START" }),

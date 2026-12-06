@@ -42,14 +42,14 @@ const navigation: NavItem[] = [
   { name: "Settings", href: "/settings", icon: Settings },
 ];
 
-import { UserButton, useUser } from "@clerk/nextjs";
+import { UserButton, useUser, SignInButton } from "@clerk/nextjs";
 import { useTheme } from "next-themes";
 import { Sun, Moon, Laptop } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { user } = useUser();
+  const { user, isSignedIn, isLoaded } = useUser();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -92,13 +92,25 @@ export default function Sidebar() {
       <div className="p-4 border-t border-border space-y-3">
         {/* User profile */}
         <div className="flex items-center gap-3 px-2 py-2 rounded-xl bg-muted/50 border border-border/50">
-          <UserButton />
-          <div className="flex flex-col min-w-0">
-            <span className="text-xs font-semibold truncate text-foreground">
-              {user?.fullName || "User Account"}
-            </span>
-            <span className="text-[10px] text-muted-foreground font-medium">Pro Plan</span>
-          </div>
+          {!isLoaded ? (
+            <div className="h-8 w-8 rounded-full bg-muted animate-pulse" />
+          ) : isSignedIn ? (
+            <>
+              <UserButton />
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-semibold truncate text-foreground">
+                  {user?.fullName || user?.primaryEmailAddress?.emailAddress || "User Account"}
+                </span>
+                <span className="text-[10px] text-muted-foreground font-medium">Pro Plan</span>
+              </div>
+            </>
+          ) : (
+            <SignInButton mode="modal">
+              <button className="w-full py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors cursor-pointer">
+                Sign In with Clerk
+              </button>
+            </SignInButton>
+          )}
         </div>
 
         {/* Theme select switch */}

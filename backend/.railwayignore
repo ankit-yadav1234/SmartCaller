@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+*.env
+database/dev.db
+*.log
+tsconfig.tsbuildinfo

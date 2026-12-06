@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getApiUrl } from "@/lib/api";
 
 export default function ImplementationDashboard() {
   const [loading, setLoading] = useState(false);
@@ -14,7 +15,7 @@ export default function ImplementationDashboard() {
   const fetchProviders = async () => {
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:5000/providers/available");
+      const res = await fetch(getApiUrl("/providers/available"));
       if (res.ok) {
         const data = await res.json();
         setProviderList(data);

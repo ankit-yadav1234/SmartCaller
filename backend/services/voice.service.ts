@@ -1,7 +1,13 @@
 import axios from 'axios';
 import { createClient } from '@deepgram/sdk';
 
-const deepgram = createClient(process.env.DEEPGRAM_API_KEY || '');
+const getDeepgramClient = () => {
+  const key = process.env.DEEPGRAM_API_KEY;
+  if (!key || key.startsWith('REPLACE_')) {
+    throw new Error('DEEPGRAM_API_KEY is not configured');
+  }
+  return createClient(key);
+};
 
 export class VoiceService {
   /**
@@ -36,6 +42,7 @@ export class VoiceService {
    * Initializes a Deepgram live transcriber
    */
   static getTranscriber(onTranscript: (text: string) => void) {
+    const deepgram = getDeepgramClient();
     const connection = deepgram.listen.live({
       model: 'nova-2',
       language: 'en-US',

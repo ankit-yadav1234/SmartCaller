@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { io } from "socket.io-client";
+import { BACKEND_URL, getApiUrl } from "@/lib/api";
 
 export default function LogsPage() {
   const [calls, setCalls] = useState<any[]>([]);
@@ -28,7 +29,7 @@ export default function LogsPage() {
   const fetchCalls = async () => {
     try {
       setLoading(true);
-      const res = await fetch("http://localhost:5000/calls");
+      const res = await fetch(getApiUrl("/calls"));
       if (res.ok) {
         const data = await res.json();
         setCalls(data);
@@ -43,7 +44,7 @@ export default function LogsPage() {
 
   const handleSelectCall = async (callId: string) => {
     try {
-      const res = await fetch(`http://localhost:5000/calls/${callId}`);
+      const res = await fetch(getApiUrl(`/calls/${callId}`));
       if (res.ok) {
         const freshData = await res.json();
         setSelectedCall(freshData);
@@ -56,7 +57,7 @@ export default function LogsPage() {
   useEffect(() => {
     fetchCalls();
 
-    const socket = io("http://localhost:5000");
+    const socket = io(BACKEND_URL);
     socket.on("call-updated", (updatedCall: any) => {
       setCalls((prevCalls) => {
         const index = prevCalls.findIndex((c) => c.id === updatedCall.id);

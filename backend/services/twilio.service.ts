@@ -1,8 +1,13 @@
 import twilio from 'twilio';
 
-const accountSid = process.env.TWILIO_ACCOUNT_SID;
-const authToken = process.env.TWILIO_AUTH_TOKEN;
-const client = twilio(accountSid, authToken);
+const getTwilioClient = () => {
+  const accountSid = process.env.TWILIO_ACCOUNT_SID;
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
+  if (!accountSid || !authToken) {
+    throw new Error('Twilio credentials are not configured');
+  }
+  return twilio(accountSid, authToken);
+};
 
 export class TwilioService {
   /**
@@ -10,6 +15,7 @@ export class TwilioService {
    */
   static async makeOutboundCall(to: string, from: string, serverUrl: string) {
     try {
+      const client = getTwilioClient();
       const call = await client.calls.create({
         twiml: `<Response>
                   <Connect>
